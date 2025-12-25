@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星辰生命靈數 + 今日運勢</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  background: radial-gradient(ellipse at bottom,#1b2735 0%,#090a0f 100%);
+  color: #333;
+  transition: background 1s ease;
+  overflow-x: hidden;
+}
+
+/* 星空背景 */
+.stars,.stars2{
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  background-repeat: repeat; z-index:0;
+  pointer-events:none;
+}
+.stars{
+  background-image: radial-gradient(2px 2px at 20px 30px,#fff,transparent);
+  animation: move 200s linear infinite;
+}
+.stars2{
+  background-image: radial-gradient(1px 1px at 100px 80px,#fff,transparent);
+  animation: move 300s linear infinite;
+}
+@keyframes move{ to{transform:translateY(-2000px);} }
+
+/* 主容器 */
+.container{
+  position: relative;
+  z-index:2;
+  max-width: 420px;
+  margin: 60px auto;
+  background: rgba(255,255,255,0.95);
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+}
+
+input,button{
+  width:100%; padding:12px; margin-top:10px;
+  font-size:16px; border-radius:10px; border:1px solid #ccc;
+}
+button{
+  background: linear-gradient(135deg,#6a11cb,#2575fc);
+  color:#fff; border:none; cursor:pointer;
+}
+
+.card{
+  background:#f5f6ff; border-radius:12px; padding:12px; margin-top:12px; text-align:left;
+}
+
+h1,h2{ color:#5f2c82; }
+
+/* 淡入動畫 */
+.fadeIn{
+  opacity:0;
+  transform: translateY(20px);
+  animation: fadeInAnim 1s forwards;
+}
+@keyframes fadeInAnim{
+  to{opacity:1; transform: translateY(0);}
+}
+
+/* 星星閃爍效果 */
+@keyframes starTwinkle{
+  0%,100%{opacity:1;}
+  50%{opacity:0.3;}
+}
+</style>
+</head>
+
+<body>
+<div class="stars" id="stars"></div>
+<div class="stars2" id="stars2"></div>
+
+<div class="container">
+  <h1>🌌 星辰生命靈數 + 今日運勢</h1>
+  <p>請輸入生日，計算後顯示你的結果</p>
+
+  <!-- 輸入生日 -->
+  <input type="date" id="birthday">
+  <button onclick="calculate()">開始計算</button>
+
+  <!-- 結果區 -->
+  <div id="result"></div>
+</div>
+
+<script>
+// 計算生命靈數
+function reduce(n){
+  while(n>9 && n!==11 && n!==22){
+    n=n.toString().split("").reduce((a,b)=>a+Number(b),0);
+  }
+  return n;
+}
+function lifeNumber(date){
+  return reduce(date.replaceAll("-","").split("").reduce((a,b)=>a+Number(b),0));
+}
+
+// 個性解析
+const info={
+  1:"領導、行動力強，適合開創。",
+  2:"溫柔體貼，擅長合作。",
+  3:"創意豐富，表達能力強。",
+  4:"穩定踏實，責任感重。",
+  5:"熱愛自由，喜歡變化。",
+  6:"關懷他人，重視家庭。",
+  7:"思考型人格，喜歡探索內在。",
+  8:"企圖心強，擅長管理。",
+  9:"理想主義，富同理心。",
+  11:"直覺敏銳，感受力高。",
+  22:"能將理想化為現實的大師型。"
+};
+
+// 今日運勢文字
+const fortunes=[
+  "今天會有好消息，保持微笑。",
+  "小心細節，注意溝通。",
+  "心情愉快，適合開始新計畫。",
+  "今天適合放鬆休息，保持平靜。",
+  "創意爆發的一天，勇敢表現自己。",
+  "保持耐心，一切會慢慢改善。",
+  "今天人際運佳，與朋友相處愉快。"
+];
+
+// 今日愛情運勢
+const loveFortunes=[
+  "愛情運平穩，適合和對方聊心事。",
+  "單身者有機會遇到新朋友。",
+  "感情運高漲，勇敢表達愛意。",
+  "今天適合約會，增進彼此感情。",
+  "關係可能有小摩擦，耐心溝通。",
+  "浪漫氣息濃厚，適合小驚喜。",
+  "注意誤會，真誠表達心意即可。"
+];
+
+// 幸運顏色與背景對應
+const colors=[
+  {name:"紅色",bg:"rgba(255,0,0,0.2)"},
+  {name:"橙色",bg:"rgba(255,165,0,0.2)"},
+  {name:"黃色",bg:"rgba(255,255,0,0.2)"},
+  {name:"綠色",bg:"rgba(0,128,0,0.2)"},
+  {name:"藍色",bg:"rgba(0,0,255,0.2)"},
+  {name:"紫色",bg:"rgba(128,0,128,0.2)"},
+  {name:"粉色",bg:"rgba(255,192,203,0.2)"}
+];
+
+function calculate(){
+  const birthday=document.getElementById("birthday").value;
+  if(!birthday){ alert("請先輸入生日"); return; }
+
+  const num=lifeNumber(birthday);
+
+  // 清空舊結果
+  const resultDiv = document.getElementById("result");
+  resultDiv.innerHTML="";
+
+  // 今日幸運顏色
+  const colorData = colors[(num-1)%colors.length];
+
+  // 背景淡化 + 星星閃爍顏色
+  document.body.style.background = `radial-gradient(ellipse at bottom,${colorData.bg} 0%,#090a0f 100%)`;
+
+  const stars = document.getElementById("stars");
+  const stars2 = document.getElementById("stars2");
+
+  // 設置星星顏色和閃爍
+  stars.style.backgroundImage = `radial-gradient(2px 2px at 20px 30px, ${colorData.name}, transparent)`;
+  stars2.style.backgroundImage = `radial-gradient(1px 1px at 100px 80px, ${colorData.name}, transparent)`;
+  stars.style.animation = "move 200s linear infinite, starTwinkle 2s infinite";
+  stars2.style.animation = "move 300s linear infinite, starTwinkle 2s infinite";
+
+  // 生命靈數卡片
+  const cardNum = document.createElement("div");
+  cardNum.className="card fadeIn";
+  cardNum.innerHTML=`<b>你的生命靈數：</b>${num}<br><b>個性重點：</b>${info[num]}`;
+  resultDiv.appendChild(cardNum);
+
+  // 今日運勢
+  const cardFortune = document.createElement("div");
+  cardFortune.className="card fadeIn";
+  const fortuneText = fortunes[Math.floor(Math.random()*fortunes.length)];
+  cardFortune.innerHTML=`<b>今日運勢：</b>${fortuneText}`;
+  resultDiv.appendChild(cardFortune);
+
+  // 今日愛情運勢
+  const cardLove = document.createElement("div");
+  cardLove.className="card fadeIn";
+  const loveText = loveFortunes[Math.floor(Math.random()*loveFortunes.length)];
+  cardLove.innerHTML=`<b>今日愛情運勢：</b>${loveText}`;
+  resultDiv.appendChild(cardLove);
+
+  // 今日幸運顏色
+  const cardColor = document.createElement("div");
+  cardColor.className="card fadeIn";
+  cardColor.innerHTML=`<b>今日幸運顏色：</b>${colorData.name}`;
+  resultDiv.appendChild(cardColor);
+
+  // 自動滑動到結果區
+  resultDiv.scrollIntoView({behavior:"smooth"});
+}
+</script>
+
+</body>
+</html>
